@@ -1,0 +1,7 @@
+{
+  "name": "smartlabo",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
