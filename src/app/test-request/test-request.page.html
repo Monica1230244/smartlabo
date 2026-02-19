@@ -1,0 +1,304 @@
+
+
+<ion-content class="test-request-content">
+  <div class="form-container">
+    <mat-card class="form-card">
+      <mat-card-header>
+        <mat-card-title>
+          Demande d'Essai Laboratoire
+        </mat-card-title>
+        <mat-card-subtitle>
+          Formulaire de demande d'analyse et d'essais 
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <mat-stepper [linear]="isLinear" #stepper>
+          <!-- Étape 1: Informations Client -->
+          <mat-step [stepControl]="firstFormGroup" label="Informations Client">
+            <form [formGroup]="firstFormGroup">
+              <div class="step-content">
+                <h3>Informations sur le client</h3>
+                
+                <div class="form-grid">
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Nom du contact</mat-label>
+                    <input matInput formControlName="clientName" placeholder="Jean Dupont">
+                    
+                    <mat-error *ngIf="firstFormGroup.get('clientName')?.hasError('required')">
+                      Le nom est requis
+                    </mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Email</mat-label>
+                    <input matInput formControlName="clientEmail" type="email" placeholder="jean.dupont@exemple.com">
+                  
+                    <mat-error *ngIf="firstFormGroup.get('clientEmail')?.hasError('required')">
+                      L'email est requis
+                    </mat-error>
+                    <mat-error *ngIf="firstFormGroup.get('clientEmail')?.hasError('email')">
+                      Veuillez entrer un email valide
+                    </mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Téléphone</mat-label>
+                    <input matInput formControlName="clientPhone" type="tel" placeholder="+33 6 12 34 56 78">
+                   
+                    <mat-error *ngIf="firstFormGroup.get('clientPhone')?.hasError('required')">
+                      Le téléphone est requis
+                    </mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Entreprise</mat-label>
+                    <input matInput formControlName="company" placeholder="Laboratoires XYZ">
+                    
+                    <mat-error *ngIf="firstFormGroup.get('company')?.hasError('required')">
+                      Le nom de l'entreprise est requis
+                    </mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Adresse</mat-label>
+                    <textarea matInput formControlName="address" rows="2" placeholder="123 Rue de l'Industrie"></textarea>
+                    
+                    <mat-error *ngIf="firstFormGroup.get('address')?.hasError('required')">
+                      L'adresse est requise
+                    </mat-error>
+                  </mat-form-field>
+
+                  <div class="address-row">
+                    <mat-form-field appearance="outline" class="city-field">
+                      <mat-label>Ville</mat-label>
+                      <input matInput formControlName="city" placeholder="Paris">
+                      <mat-error *ngIf="firstFormGroup.get('city')?.hasError('required')">
+                        La ville est requise
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="postal-field">
+                      <mat-label>Code Postal</mat-label>
+                      <input matInput formControlName="postalCode" placeholder="75000">
+                      <mat-error *ngIf="firstFormGroup.get('postalCode')?.hasError('required')">
+                        Le code postal est requis
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-actions">
+                <button mat-raised-button color="primary" matStepperNext>
+                  Suivant
+                  
+                </button>
+              </div>
+            </form>
+          </mat-step>
+
+          <!-- Étape 2: Détails de l'Essai -->
+          <mat-step [stepControl]="secondFormGroup" label="Détails de l'Essai">
+            <form [formGroup]="secondFormGroup">
+              <div class="step-content">
+                <h3>Détails de l'essai demandé</h3>
+                
+                <div class="form-grid">
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Type d'essai</mat-label>
+                    <mat-select formControlName="testType">
+                      <mat-option *ngFor="let test of testTypes" [value]="test.value">
+                        {{ test.label }} - {{ test.price }}FCFA
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="secondFormGroup.get('testType')?.hasError('required')">
+                      Le type d'essai est requis
+                    </mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Nom de l'échantillon</mat-label>
+                    <input matInput formControlName="sampleName" placeholder="Échantillon A123">
+                  
+                    <mat-error *ngIf="secondFormGroup.get('sampleName')?.hasError('required')">
+                      Le nom de l'échantillon est requis
+                    </mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Description de l'échantillon</mat-label>
+                    <textarea matInput formControlName="sampleDescription" rows="3" 
+                              placeholder="Décrivez la nature de l'échantillon, ses caractéristiques principales..."></textarea>
+                   
+                    <mat-error *ngIf="secondFormGroup.get('sampleDescription')?.hasError('required')">
+                      La description est requise
+                    </mat-error>
+                  </mat-form-field>
+
+                  <div class="quantity-row">
+                    <mat-form-field appearance="outline" class="quantity-field">
+                      <mat-label>Quantité</mat-label>
+                      <input matInput formControlName="quantity" type="number" min="1">
+                      
+                      <mat-error *ngIf="secondFormGroup.get('quantity')?.hasError('required')">
+                        La quantité est requise
+                      </mat-error>
+                      <mat-error *ngIf="secondFormGroup.get('quantity')?.hasError('min')">
+                        La quantité doit être au moins 1
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="priority-field">
+                      <mat-label>Priorité</mat-label>
+                      <mat-select formControlName="priority">
+                        <mat-option *ngFor="let priority of priorities" [value]="priority.value">
+                          {{ priority.label }}
+                        </mat-option>
+                      </mat-select>
+                      <mat-error *ngIf="secondFormGroup.get('priority')?.hasError('required')">
+                        La priorité est requise
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Date souhaitée</mat-label>
+                    <input matInput [matDatepicker]="picker" formControlName="desiredDate" 
+                           [min]="minDate">
+                    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                    <mat-error *ngIf="secondFormGroup.get('desiredDate')?.hasError('required')">
+                      La date souhaitée est requise
+                    </mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Instructions spéciales</mat-label>
+                    <textarea matInput formControlName="specialInstructions" rows="3"
+                              placeholder="Précautions de manipulation, conditions spécifiques..."></textarea>
+                    <mat-icon matSuffix>info</mat-icon>
+                  </mat-form-field>
+                </div>
+
+                <!-- Résumé du prix -->
+                <div class="price-summary" *ngIf="secondFormGroup.get('testType')?.value">
+                  <h4>Résumé du prix estimé</h4>
+                  <div class="price-breakdown">
+                    <div class="price-item">
+                      <span>Type d'essai:</span>
+                      <span>{{ getTestTypeLabel(secondFormGroup.get('testType')?.value) }}</span>
+                    </div>
+                    <div class="price-item">
+                      <span>Quantité:</span>
+                      <span>{{ secondFormGroup.get('quantity')?.value }}</span>
+                    </div>
+                    <div class="price-item">
+                      <span>Priorité:</span>
+                      <span>{{ secondFormGroup.get('priority')?.value }}</span>
+                    </div>
+                    <div class="price-item total">
+                      <span>Prix estimé:</span>
+                      <span><strong>{{ calculateEstimatedPrice() }}FCFA</strong></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-actions">
+                <button mat-button matStepperPrevious>
+                
+                  Précédent
+                </button>
+                <button mat-raised-button color="primary" matStepperNext>
+                  Suivant
+                 
+                </button>
+              </div>
+            </form>
+          </mat-step>
+
+          <!-- Étape 3: Validation et Paiement -->
+          <mat-step [stepControl]="thirdFormGroup" label="Validation">
+            <form [formGroup]="thirdFormGroup">
+              <div class="step-content">
+                <h3>Validation finale</h3>
+                
+                <div class="validation-section">
+                  <mat-card class="summary-card">
+                    <mat-card-header>
+                      <mat-card-title>Résumé de la demande</mat-card-title>
+                    </mat-card-header>
+                    <mat-card-content>
+                      <div class="summary-grid">
+                        <div class="summary-section">
+                          <h4>Informations Client</h4>
+                          <p><strong>Nom:</strong> {{ firstFormGroup.get('clientName')?.value }}</p>
+                          <p><strong>Email:</strong> {{ firstFormGroup.get('clientEmail')?.value }}</p>
+                          <p><strong>Entreprise:</strong> {{ firstFormGroup.get('company')?.value }}</p>
+                        </div>
+                        
+                        <div class="summary-section">
+                          <h4>Détails de l'Essai</h4>
+                          <p><strong>Type:</strong> {{ getTestTypeLabel(secondFormGroup.get('testType')?.value) }}</p>
+                          <p><strong>Échantillon:</strong> {{ secondFormGroup.get('sampleName')?.value }}</p>
+                          <p><strong>Quantité:</strong> {{ secondFormGroup.get('quantity')?.value }}</p>
+                          <p><strong>Priorité:</strong> {{ secondFormGroup.get('priority')?.value }}</p>
+                        </div>
+                      </div>
+                      
+                      <div class="price-highlight">
+                        <h3>Prix estimé: {{ calculateEstimatedPrice() }}FCFA</h3>
+                        <p class="price-note">* Prix final confirmé après analyse préalable</p>
+                      </div>
+                    </mat-card-content>
+                  </mat-card>
+
+                  <div class="validation-checks">
+                    <mat-checkbox formControlName="acceptConditions">
+                      J'accepte les <a href="#" target="_blank">conditions générales de service</a>
+                    </mat-checkbox>
+                    <mat-error *ngIf="thirdFormGroup.get('acceptConditions')?.hasError('required')">
+                      Vous devez accepter les conditions générales
+                    </mat-error>
+
+                    <mat-checkbox formControlName="acceptConfidentiality">
+                      J'accepte la <a href="#" target="_blank">politique de confidentialité</a> et le traitement de mes données
+                    </mat-checkbox>
+                    <mat-error *ngIf="thirdFormGroup.get('acceptConfidentiality')?.hasError('required')">
+                      Vous devez accepter la politique de confidentialité
+                    </mat-error>
+                  </div>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Mode de paiement</mat-label>
+                    <mat-select formControlName="paymentMethod">
+                      <mat-option value="invoice">Facture à 30 jours</mat-option>
+                      <mat-option value="immediate">Paiement immédiat</mat-option>
+                      <mat-option value="credit">Carte de crédit</mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="thirdFormGroup.get('paymentMethod')?.hasError('required')">
+                      Le mode de paiement est requis
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="step-actions">
+                <button mat-button matStepperPrevious>
+                 
+                  Précédent
+                </button>
+                <button mat-raised-button color="primary" (click)="onSubmit()" 
+                        [disabled]="!thirdFormGroup.valid">
+                  
+                  Soumettre la Demande
+                </button>
+              </div>
+            </form>
+          </mat-step>
+        </mat-stepper>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</ion-content>

@@ -1,20 +1,98 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content class="home-content">
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <div class="hero-text">
+        <h1 class="hero-title">
+          SMARTLAB
+          <span class="highlight">ISO 17025</span>
+        </h1>
+        <p class="hero-subtitle">
+          Laboratoire d'essais certifié - Gestion complète de vos analyses et essais
+        </p>
+        <div class="hero-actions">
+          <button mat-raised-button color="primary" class="cta-button" (click)="navigateToRequest()">
+           
+            Nouvelle Demande d'Essai
+          </button>
+          <button mat-stroked-button color="primary" class="cta-button-secondary" (click)="navigateToDashboard()">
+           
+            Tableau de Bord
+          </button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="lab-illustration">
+          <mat-icon class="lab-icon">biotech</mat-icon>
+          <div class="floating-elements">
+            <div class="float-element element-1">
+              <mat-icon>microscope</mat-icon>
+            </div>
+            <div class="float-element element-2">
+              <mat-icon>analytics</mat-icon>
+            </div>
+            <div class="float-element element-3">
+              <mat-icon>verified</mat-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <!-- Features Section -->
+  <div class="features-section">
+    <div class="container">
+      <h2 class="section-title">Pourquoi SMARTLAB ?</h2>
+      <div class="features-grid">
+        <mat-card class="feature-card">
+          <mat-icon color="primary" class="feature-icon">verified_user</mat-icon>
+          <h3>Certification ISO 17025</h3>
+          <p>Processus conformes aux normes internationales de qualité</p>
+        </mat-card>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+        <mat-card class="feature-card">
+          <mat-icon color="primary" class="feature-icon">speed</mat-icon>
+          <h3>Rapide & Efficace</h3>
+          <p>Résultats rapides avec suivi en temps réel</p>
+        </mat-card>
+
+        <mat-card class="feature-card">
+          <mat-icon color="primary" class="feature-icon">security</mat-icon>
+          <h3>Sécurisé</h3>
+          <p>Protection complète de vos données sensibles</p>
+        </mat-card>
+
+        <mat-card class="feature-card">
+          <mat-icon color="primary" class="feature-icon">devices</mat-icon>
+          <h3>Multi-plateforme</h3>
+          <p>Accès depuis web, mobile et tablette</p>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Section -->
+  <div class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-number">1000+</div>
+          <div class="stat-label">Essais réalisés</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">50+</div>
+          <div class="stat-label">Types d'analyses</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">99.9%</div>
+          <div class="stat-label">Précision</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">24h</div>
+          <div class="stat-label">Délai moyen</div>
+        </div>
+      </div>
+    </div>
   </div>
 </ion-content>

@@ -1,0 +1,442 @@
+<ion-header class="modern-header">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button class="menu-btn" (click)="toggleSidebar()">
+        <ion-icon name="menu-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    
+    <ion-title>
+      <div class="title-wrapper">
+        <ion-icon name="document-text-outline" class="title-icon"></ion-icon>
+        <div class="title-text">
+          <h1>Rapports Finaux</h1>
+          <span class="subtitle">{{ filteredReports.length }} rapports disponibles</span>
+        </div>
+      </div>
+    </ion-title>
+    
+    <ion-buttons slot="end">
+      <ion-button class="icon-btn" (click)="toggleSearch()" [class.active]="showSearch">
+        <ion-icon name="search-outline"></ion-icon>
+      </ion-button>
+      <ion-button class="icon-btn" (click)="refreshData()">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </ion-button>
+      <ion-button class="icon-btn notification-btn">
+        <ion-icon name="notifications-outline"></ion-icon>
+        <span class="badge" *ngIf="notificationCount > 0">{{ notificationCount }}</span>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  
+  <!-- Barre de recherche extensible -->
+  <div class="search-bar" [class.expanded]="showSearch">
+    <div class="search-input-wrapper">
+      <ion-icon name="search-outline"></ion-icon>
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (input)="filterReports()"
+        placeholder="Rechercher par ID, client, échantillon..."
+        class="search-input">
+      <ion-icon name="close-outline" class="clear-btn" (click)="clearSearch()" *ngIf="searchTerm"></ion-icon>
+    </div>
+  </div>
+</ion-header>
+
+<ion-content class="modern-content" [fullscreen]="true">
+  <div class="page-container">
+    
+    <!-- Filtres avancés -->
+    <section class="filters-section" [class.collapsed]="!showFilters">
+      <div class="filters-header" (click)="toggleFilters()">
+        <div class="filters-title">
+          <ion-icon name="options-outline"></ion-icon>
+          <span>Filtres avancés</span>
+        </div>
+        <ion-icon [name]="showFilters ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+      </div>
+      
+      <div class="filters-content" *ngIf="showFilters">
+        <form [formGroup]="searchForm" class="filters-grid">
+          <div class="filter-group">
+            <label>Statut</label>
+            <div class="status-filters">
+              <button 
+                *ngFor="let status of statusList" 
+                type="button"
+                class="status-chip"
+                [class.active]="searchForm.get('status')?.value === status.value"
+                [style.--status-color]="status.color"
+                (click)="setStatus(status.value)">
+                <span class="status-dot" [style.background]="status.color"></span>
+                {{ status.label }}
+              </button>
+            </div>
+          </div>
+          
+          <div class="filter-group">
+            <label>Période</label>
+            <div class="date-range">
+              <div class="date-input">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <input type="date" formControlName="dateFrom" (change)="filterReports()">
+              </div>
+              <span class="date-separator">→</span>
+              <div class="date-input">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <input type="date" formControlName="dateTo" (change)="filterReports()">
+              </div>
+            </div>
+          </div>
+          
+          <div class="filter-group">
+            <label>Client</label>
+            <div class="client-search">
+              <ion-icon name="business-outline"></ion-icon>
+              <input 
+                type="text" 
+                formControlName="client" 
+                placeholder="Nom du client..."
+                (input)="filterReports()">
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Vue mobile : toggle liste/détails -->
+    <div class="mobile-toggle" *ngIf="isMobile">
+      <button 
+        class="toggle-btn" 
+        [class.active]="mobileView === 'list'"
+        (click)="mobileView = 'list'">
+        <ion-icon name="list-outline"></ion-icon>
+        Liste
+      </button>
+      <button 
+        class="toggle-btn" 
+        [class.active]="mobileView === 'details'"
+        [disabled]="!selectedReport"
+        (click)="mobileView = 'details'">
+        <ion-icon name="document-text-outline"></ion-icon>
+        Détails
+      </button>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="content-grid" [class.show-details]="selectedReport">
+      
+      <!-- Liste des rapports -->
+      <section class="reports-section" [class.hidden-mobile]="isMobile && mobileView === 'details'">
+        <div class="section-header">
+          <h2>Rapports récents</h2>
+          <div class="sort-dropdown">
+            <select [(ngModel)]="sortBy" (change)="sortReports()">
+              <option value="date-desc">Plus récents</option>
+              <option value="date-asc">Plus anciens</option>
+              <option value="client">Client A-Z</option>
+              <option value="status">Statut</option>
+            </select>
+            <ion-icon name="chevron-down-outline"></ion-icon>
+          </div>
+        </div>
+
+        <div class="reports-list" #reportsList>
+          <div 
+            *ngFor="let report of filteredReports; let i = index"
+            class="report-card"
+            [class.selected]="selectedReport?.id === report.id"
+            [class]="'status-' + report.status"
+            [style.animation-delay]="i * 0.05 + 's'"
+            (click)="selectReport(report)">
+            
+            <div class="report-card-header">
+              <div class="report-id">
+                <span class="id-badge">#{{ report.id }}</span>
+                <span class="report-date">{{ report.createdDate | date:'dd MMM yyyy' }}</span>
+              </div>
+              <div class="status-badge" [style.--badge-color]="getStatusColor(report.status)">
+                {{ getStatusLabel(report.status) }}
+              </div>
+            </div>
+            
+            <div class="report-card-body">
+              <h3 class="client-name">{{ report.client }}</h3>
+              <p class="sample-info">
+                <ion-icon name="flask-outline"></ion-icon>
+                {{ report.sample }} • {{ report.testType }}
+              </p>
+            </div>
+            
+            <div class="report-card-footer">
+              <div class="progress-bar" *ngIf="report.progress">
+                <div class="progress-fill" [style.width.%]="report.progress"></div>
+              </div>
+              <div class="card-actions">
+                <button class="action-icon" (click)="downloadReport(report, $event)" matTooltip="Télécharger">
+                  <ion-icon name="download-outline"></ion-icon>
+                </button>
+                <button class="action-icon" (click)="shareReport(report, $event)" matTooltip="Partager">
+                  <ion-icon name="share-outline"></ion-icon>
+                </button>
+                <button class="action-icon" (click)="toggleFavorite(report, $event)" [class.active]="report.favorite">
+                  <ion-icon [name]="report.favorite ? 'star' : 'star-outline'"></ion-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" *ngIf="totalPages > 1">
+          <button class="page-btn" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">
+            <ion-icon name="chevron-back-outline"></ion-icon>
+          </button>
+          <span class="page-info">Page {{ currentPage }} sur {{ totalPages }}</span>
+          <button class="page-btn" [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </button>
+        </div>
+      </section>
+
+      <!-- Détails du rapport -->
+      <section class="details-section" [class.hidden-mobile]="isMobile && mobileView === 'list'" *ngIf="selectedReport">
+        <div class="details-card">
+          
+          <!-- En-tête du rapport -->
+          <div class="details-header">
+            <button class="back-btn" *ngIf="isMobile" (click)="mobileView = 'list'">
+              <ion-icon name="arrow-back-outline"></ion-icon>
+            </button>
+            
+            <div class="header-content">
+              <div class="header-title">
+                <h2>{{ selectedReport.client }}</h2>
+                <span class="report-id">Rapport #{{ selectedReport.id }}</span>
+              </div>
+              <div class="header-actions">
+                <button class="header-action-btn" (click)="downloadReport(selectedReport)" matTooltip="Télécharger PDF">
+                  <ion-icon name="download-outline"></ion-icon>
+                </button>
+                <button class="header-action-btn" (click)="printReport()" matTooltip="Imprimer">
+                  <ion-icon name="print-outline"></ion-icon>
+                </button>
+                <button class="header-action-btn" (click)="shareReport(selectedReport)" matTooltip="Partager">
+                  <ion-icon name="share-outline"></ion-icon>
+                </button>
+                <button class="header-action-btn close-btn" (click)="closeDetails()" *ngIf="!isMobile">
+                  <ion-icon name="close-outline"></ion-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Corps du rapport -->
+          <div class="details-body" #detailsBody>
+            
+            <!-- Informations générales -->
+            <div class="info-grid">
+              <div class="info-card">
+                <div class="info-icon" style="--icon-bg: #e0e7ff; --icon-color: #6366f1;">
+                  <ion-icon name="business-outline"></ion-icon>
+                </div>
+                <div class="info-content">
+                  <label>Client</label>
+                  <span>{{ selectedReport.client }}</span>
+                </div>
+              </div>
+              
+              <div class="info-card">
+                <div class="info-icon" style="--icon-bg: #dcfce7; --icon-color: #22c55e;">
+                  <ion-icon name="flask-outline"></ion-icon>
+                </div>
+                <div class="info-content">
+                  <label>Échantillon</label>
+                  <span>{{ selectedReport.sample }}</span>
+                </div>
+              </div>
+              
+              <div class="info-card">
+                <div class="info-icon" style="--icon-bg: #fef3c7; --icon-color: #f59e0b;">
+                  <ion-icon name="beaker-outline"></ion-icon>
+                </div>
+                <div class="info-content">
+                  <label>Type de test</label>
+                  <span>{{ selectedReport.testType }}</span>
+                </div>
+              </div>
+              
+              <div class="info-card">
+                <div class="info-icon" style="--icon-bg: #fce7f3; --icon-color: #ec4899;">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                </div>
+                <div class="info-content">
+                  <label>Date de création</label>
+                  <span>{{ selectedReport.createdDate | date:'dd MMMM yyyy' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Workflow -->
+            <div class="workflow-section">
+              <h3>Workflow de validation</h3>
+              <div class="workflow-steps">
+                <div class="step" [class.completed]="selectedReport.status !== 'draft'">
+                  <div class="step-icon">
+                    <ion-icon name="create-outline"></ion-icon>
+                  </div>
+                  <div class="step-info">
+                    <span class="step-label">Création</span>
+                    <span class="step-user">{{ selectedReport.createdBy }}</span>
+                  </div>
+                </div>
+                <div class="step-connector" [class.active]="selectedReport.status !== 'draft'"></div>
+                
+                <div class="step" [class.completed]="selectedReport.status === 'reviewed' || selectedReport.status === 'approved' || selectedReport.status === 'delivered'">
+                  <div class="step-icon">
+                    <ion-icon name="eye-outline"></ion-icon>
+                  </div>
+                  <div class="step-info">
+                    <span class="step-label">Révision</span>
+                    <span class="step-user">{{ selectedReport.reviewedBy || 'En attente' }}</span>
+                  </div>
+                </div>
+                <div class="step-connector" [class.active]="selectedReport.status === 'approved' || selectedReport.status === 'delivered'"></div>
+                
+                <div class="step" [class.completed]="selectedReport.status === 'approved' || selectedReport.status === 'delivered'">
+                  <div class="step-icon">
+                    <ion-icon name="checkmark-circle-outline"></ion-icon>
+                  </div>
+                  <div class="step-info">
+                    <span class="step-label">Approbation</span>
+                    <span class="step-user">{{ selectedReport.approvedBy || 'En attente' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Résultats -->
+            <div class="results-section">
+              <div class="section-title">
+                <h3>Résultats des tests</h3>
+                <button class="expand-btn" (click)="toggleResults()">
+                  <ion-icon [name]="showResults ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+                </button>
+              </div>
+              
+              <div class="results-table-wrapper" *ngIf="showResults">
+                <table class="modern-table">
+                  <thead>
+                    <tr>
+                      <th>Paramètre</th>
+                      <th>Valeur obtenue</th>
+                      <th>Référence</th>
+                      <th>Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let result of selectedReport.results" [class]="result.conformity">
+                      <td>
+                        <strong>{{ result.parameter }}</strong>
+                        <small *ngIf="result.method">{{ result.method }}</small>
+                      </td>
+                      <td class="value-cell">
+                        <span class="value">{{ result.value }}</span>
+                        <span class="unit">{{ result.unit }}</span>
+                      </td>
+                      <td class="ref-cell">{{ result.reference || 'N/A' }}</td>
+                      <td>
+                        <span class="conformity-badge" [class]="result.conformity">
+                          <ion-icon [name]="result.conformity === 'conform' ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+                          {{ result.conformity === 'conform' ? 'Conforme' : 'Non conforme' }}
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Conclusion -->
+            <div class="conclusion-section">
+              <h3>Conclusion</h3>
+              <div class="conclusion-box">
+                <p>{{ selectedReport.conclusion }}</p>
+              </div>
+            </div>
+
+            <!-- QR Code -->
+            <div class="qr-section" *ngIf="showQRCode">
+              <div class="qr-card">
+                <div class="qr-header">
+                  <ion-icon name="qr-code-outline"></ion-icon>
+                  <span>Validation du rapport</span>
+                </div>
+                <div class="qr-content">
+                  <img *ngIf="qrCodeUrl" [src]="qrCodeUrl" alt="QR Code" class="qr-image">
+                  <p class="qr-text">Scannez ce code pour vérifier l'authenticité du rapport</p>
+                  <code class="qr-code-id">{{ selectedReport.qrCode || selectedReport.id }}</code>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions finales -->
+            <div class="final-actions">
+              <button class="action-btn secondary" (click)="toggleQRCode()">
+                <ion-icon [name]="showQRCode ? 'eye-off-outline' : 'qr-code-outline'"></ion-icon>
+                {{ showQRCode ? 'Masquer QR' : 'Afficher QR' }}
+              </button>
+              
+              <button class="action-btn primary" (click)="generatePDF(selectedReport)">
+                <ion-icon name="document-outline"></ion-icon>
+                Générer PDF
+              </button>
+              
+              <button 
+                class="action-btn success" 
+                *ngIf="selectedReport.status !== 'approved'"
+                (click)="validateReport(selectedReport)">
+                <ion-icon name="checkmark-outline"></ion-icon>
+                Valider le rapport
+              </button>
+              
+              <button 
+                class="action-btn deliver" 
+               *ngIf="selectedReport.status === 'approved' || selectedReport.status === 'delivered'"
+                (click)="deliverReport(selectedReport)">
+                <ion-icon name="send-outline"></ion-icon>
+                Livrer au client
+              </button>
+            </div>
+
+            <!-- Sauvegarde cloud -->
+            <div class="cloud-actions">
+              <button class="cloud-btn onedrive" (click)="saveReport()">
+                <img src="assets/icons/onedrive.svg" alt="OneDrive">
+                <span>Sauvegarder sur OneDrive</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- État vide -->
+      <section class="empty-state" *ngIf="!selectedReport && !isMobile">
+        <div class="empty-illustration">
+          <ion-icon name="document-text-outline"></ion-icon>
+        </div>
+        <h3>Sélectionnez un rapport</h3>
+        <p>Cliquez sur un rapport dans la liste pour voir les détails</p>
+      </section>
+    </div>
+  </div>
+</ion-content>
+
+<!-- FAB Mobile -->
+<ion-fab vertical="bottom" horizontal="end" slot="fixed" *ngIf="isMobile && mobileView === 'list'">
+  <ion-fab-button (click)="createNewReport()">
+    <ion-icon name="add-outline"></ion-icon>
+  </ion-fab-button>
+</ion-fab>

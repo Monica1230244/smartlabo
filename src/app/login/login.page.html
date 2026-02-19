@@ -1,0 +1,124 @@
+<ion-content class="login-content">
+  <div class="login-container">
+    
+    <!-- Logo et titre -->
+    <div class="header-section">
+      <div class="logo">
+        <ion-icon name="flask-outline"></ion-icon>
+      </div>
+      <h1>SMARTLAB</h1>
+      <p class="subtitle">Laboratoire d'Analyse Intelligent</p>
+    </div>
+
+    <!-- Card de connexion -->
+    <mat-card class="login-card">
+      <mat-card-header>
+        <mat-card-title>
+          
+          Connexion
+        </mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+          
+          <!-- Email -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="exemple@email.com">
+            
+            <mat-error *ngIf="email?.hasError('required')">Email requis</mat-error>
+            <mat-error *ngIf="email?.hasError('email')">Email invalide</mat-error>
+          </mat-form-field>
+
+          <!-- Mot de passe avec icône œil VISIBLE -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Mot de passe</mat-label>
+            <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password">
+            
+            
+            <!-- ✅ ICÔNE ŒIL CLAIQUABLE -->
+            <button 
+  mat-icon-button 
+  matSuffix 
+  type="button"
+  class="visibility-toggle"
+  (click)="hidePassword = !hidePassword">
+  
+  <!-- ✅ SVG ŒIL MASQUÉ -->
+  <svg *ngIf="hidePassword" class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+    <line x1="1" y1="1" x2="23" y2="23"></line>
+  </svg>
+  
+  <!-- ✅ SVG ŒIL OUVERT -->
+  <svg *ngIf="!hidePassword" class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+    <circle cx="12" cy="12" r="3"></circle>
+  </svg>
+  
+</button>
+            
+            <mat-error *ngIf="password?.hasError('required')">Mot de passe requis</mat-error>
+            <mat-error *ngIf="password?.hasError('minlength')">Minimum 6 caractères</mat-error>
+          </mat-form-field>
+
+          <!-- Remember me -->
+          <mat-checkbox formControlName="rememberMe" class="remember-me">
+            Se souvenir de moi
+          </mat-checkbox>
+
+          <!-- Bouton de connexion -->
+          <button mat-raised-button 
+                  color="primary" 
+                  type="submit" 
+                  class="login-button"
+                  [disabled]="isLoading || loginForm.invalid">
+            
+            <ng-container *ngIf="!isLoading">
+              
+              <span>Se connecter</span>
+            </ng-container>
+            
+            <ng-container *ngIf="isLoading">
+              <mat-spinner diameter="20" class="spinner"></mat-spinner>
+              <span>Connexion en cours...</span>
+            </ng-container>
+          </button>
+
+          <!-- Erreur -->
+          <div class="error-message" *ngIf="loginError">
+           
+            {{ loginError }}
+          </div>
+        </form>
+
+        <!-- Liens -->
+        <div class="additional-links">
+          <a (click)="onForgotPassword()" class="link clickable">
+            
+            Mot de passe oublié ?
+          </a>
+        </div>
+
+        <!-- Bouton demander un compte -->
+        <button mat-button color="accent" (click)="requestAccount()" class="request-account-button">
+          
+          Demander un compte
+        </button>
+
+        <!-- Message compte en attente -->
+        <div class="pending-message" *ngIf="loginError?.includes('attente')">
+          
+          <p>Votre compte est en attente de validation. Vous serez notifié par email.</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Pied de page -->
+    <div class="footer">
+      <p>© 2026 SMARTLAB - Tous droits réservés</p>
+      <p>Version 1.0.0</p>
+    </div>
+  </div>
+</ion-content>

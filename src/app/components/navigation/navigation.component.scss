@@ -1,0 +1,283 @@
+// Variables Material Design
+$primary: #2196F3;
+$primary-dark: #1976D2;
+$background: #f8fafc;
+$surface: #ffffff;
+$shadow: 0 4px 12px rgba(0,0,0,0.08);
+$radius: 12px;
+
+.main-toolbar {
+  background: linear-gradient(135deg, $primary, $primary-dark);
+  box-shadow: $shadow;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  
+  .menu-button {
+    margin-right: 16px;
+  }
+  
+  .logo-section {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .logo-icon {
+      font-size: 32px;
+      margin-right: 12px;
+    }
+    
+    .logo-text {
+      font-size: 24px;
+      font-weight: 700;
+      color: white;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+  }
+  
+  .toolbar-spacer {
+    flex: 1;
+  }
+}
+
+// Desktop Navigation
+.desktop-nav {
+  display: flex;
+  gap: 8px;
+  
+  button[mat-button] {
+    color: white;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    position: relative;
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    &.active-link {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 24px;
+        height: 3px;
+        background: white;
+        border-radius: 2px;
+      }
+    }
+    
+    mat-icon {
+      margin-right: 8px;
+      font-size: 20px;
+    }
+    
+    .badge {
+      background: #ff4757;
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 10px;
+      margin-left: 4px;
+      min-width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+// User Menu
+.user-button {
+  color: white;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+// Mobile Bottom Navigation
+.mobile-bottom-nav {
+  background: $surface;
+  border-radius: $radius $radius 0 0;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+  
+  .bottom-nav-content {
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0;
+    
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 12px;
+      min-width: 64px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      position: relative;
+      
+      mat-icon {
+        font-size: 24px;
+        margin-bottom: 4px;
+      }
+      
+      span {
+        font-size: 12px;
+        font-weight: 500;
+        text-align: center;
+        line-height: 1.2;
+      }
+      
+      &.active-bottom-link {
+        background: rgba($primary, 0.12);
+        color: $primary;
+        
+        mat-icon {
+          color: $primary;
+        }
+      }
+      
+      &:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
+      
+      .bottom-badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        background: #ff4757;
+        color: white;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 5px;
+        border-radius: 10px;
+        min-width: 16px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  }
+}
+
+// Side Navigation (Mobile)
+.sidenav-container {
+  height: 100vh;
+  
+  mat-sidenav {
+    width: 280px;
+    background: $surface;
+    box-shadow: $shadow;
+    
+    .sidenav-header {
+      padding: 24px;
+      background: linear-gradient(135deg, $primary, $primary-dark);
+      color: white;
+      text-align: center;
+      
+      .sidenav-logo {
+        font-size: 48px;
+        margin-bottom: 12px;
+      }
+      
+      h3 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0;
+      }
+    }
+    
+    mat-nav-list {
+      padding: 16px 0;
+      
+      mat-list-item {
+        border-radius: 8px;
+        margin: 4px 16px;
+        transition: all 0.2s ease;
+        
+        &:hover {
+          background: #f1f5f9;
+        }
+        
+        &.sidenav-active {
+          background: rgba($primary, 0.12);
+          color: $primary;
+          
+          mat-icon {
+            color: $primary;
+          }
+        }
+        
+        mat-icon {
+          margin-right: 16px;
+          color: #64748b;
+        }
+        
+        .sidenav-badge {
+          background: #ff4757;
+          color: white;
+          font-size: 10px;
+          font-weight: 700;
+          padding: 2px 6px;
+          border-radius: 10px;
+          margin-left: auto;
+          min-width: 18px;
+          height: 18px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .desktop-nav {
+    display: none;
+  }
+  
+  .main-toolbar .logo-text {
+    font-size: 20px;
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-bottom-nav,
+  .sidenav-container {
+    display: none !important;
+  }
+}
+
+// Animations
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.sidenav-container mat-sidenav {
+  animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}

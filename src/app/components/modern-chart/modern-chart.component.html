@@ -1,0 +1,27 @@
+<p>
+  modern-chart works!
+</p>
+<div class="chart-container" [class.fullscreen]="isFullscreen">
+  <mat-card class="chart-card">
+    <mat-card-header class="chart-header">
+      <mat-card-title *ngIf="!isFullscreen">{{ title }}</mat-card-title>
+      <div class="chart-actions">
+        <button mat-icon-button (click)="refreshChart()" matTooltip="Actualiser">
+          <mat-icon>refresh</mat-icon>
+        </button>
+        <button mat-icon-button (click)="downloadChart()" matTooltip="Télécharger" *ngIf="showDownload">
+          <mat-icon>download</mat-icon>
+        </button>
+        <button mat-icon-button (click)="toggleFullscreen()" matTooltip="Plein écran" *ngIf="showFullscreen">
+          <mat-icon>{{ isFullscreen ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
+        </button>
+      </div>
+    </mat-card-header>
+    
+    <mat-card-content class="chart-content">
+      <div class="chart-wrapper" [style.height.px]="height">
+        <canvas #chartCanvas></canvas>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,270 @@
+<ion-content class="report-content">
+  <div class="report-container">
+    <h1>Rapports Finals</h1>
+    
+    <!-- Recherche et filtres -->
+    <mat-card class="search-card">
+      <mat-card-header>
+        <mat-card-title>
+          
+          Rechercher des rapports
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="searchForm">
+          <div class="search-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Recherche</mat-label>
+              <input matInput formControlName="searchTerm" placeholder="ID, client, échantillon...">
+              
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline">
+              <mat-label>Statut</mat-label>
+              <mat-select formControlName="status">
+                <mat-option value="">Tous</mat-option>
+                <mat-option value="draft">Brouillon</mat-option>
+                <mat-option value="reviewed">Révisé</mat-option>
+                <mat-option value="approved">Approuvé</mat-option>
+                <mat-option value="delivered">Délivré</mat-option>
+              </mat-select>
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline">
+              <mat-label>Client</mat-label>
+              <input matInput formControlName="client" placeholder="Nom du client">
+            </mat-form-field>
+            
+            <div class="date-range">
+              <mat-form-field appearance="outline">
+                <mat-label>Date du</mat-label>
+                <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom">
+                <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+                <mat-datepicker #fromPicker></mat-datepicker>
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>Au</mat-label>
+                <input matInput [matDatepicker]="toPicker" formControlName="dateTo">
+                <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+                <mat-datepicker #toPicker></mat-datepicker>
+              </mat-form-field>
+            </div>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Actions -->
+    <div class="actions-header">
+      <span class="reports-count">{{ filteredReports.length }} rapport(s)</span>
+      <div class="action-buttons">
+        <button mat-raised-button color="primary" (click)="toggleQRCode()">
+          
+          {{ showQRCode ? 'Masquer' : 'Afficher' }} QR Code
+        </button>
+        <button mat-raised-button color="accent" (click)="generatePDF(selectedReport!)">
+         
+          Générer PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Layout principal -->
+    <div class="main-layout">
+      <!-- Liste des rapports -->
+      <div class="reports-list">
+        <mat-card class="table-card">
+          <mat-card-content>
+            <table mat-table [dataSource]="filteredReports" class="modern-table">
+              
+              <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef> ID </th>
+                <td mat-cell *matCellDef="let report"> {{ report.id }} </td>
+              </ng-container>
+              
+              <ng-container matColumnDef="client">
+                <th mat-header-cell *matHeaderCellDef> Client </th>
+                <td mat-cell *matCellDef="let report"> {{ report.client }} </td>
+              </ng-container>
+              
+              <ng-container matColumnDef="sample">
+                <th mat-header-cell *matHeaderCellDef> Échantillon </th>
+                <td mat-cell *matCellDef="let report"> {{ report.sample }} </td>
+              </ng-container>
+              
+              <ng-container matColumnDef="testType">
+                <th mat-header-cell *matHeaderCellDef> Type de test </th>
+                <td mat-cell *matCellDef="let report"> {{ report.testType }} </td>
+              </ng-container>
+              
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef> Statut </th>
+                <td mat-cell *matCellDef="let report">
+                  <mat-chip [color]="statusColors[report.status]" selected>
+                    {{ report.status }}
+                  </mat-chip>
+                </td>
+              </ng-container>
+              
+              <ng-container matColumnDef="createdDate">
+                <th mat-header-cell *matHeaderCellDef> Date de création </th>
+                <td mat-cell *matCellDef="let report"> {{ report.createdDate | date:'short' }} </td>
+              </ng-container>
+              
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef> Actions </th>
+                <td mat-cell *matCellDef="let report">
+                  <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+                    
+                  </button>
+                  <mat-menu #menu="matMenu">
+                    <button mat-menu-item (click)="selectReport(report)">
+                      
+                      <span>Voir détails</span>
+                    </button>
+                    <button mat-menu-item (click)="downloadReport(report)">
+                     
+                      <span>Télécharger</span>
+                    </button>
+                    <button mat-menu-item (click)="shareReport(report)">
+                     
+                      <span>Partager</span>
+                    </button>
+                    <button mat-menu-item (click)="validateReport(report)">
+                      
+                      <span>Valider</span>
+                    </button>
+                  </mat-menu>
+                </td>
+              </ng-container>
+              
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row 
+                  *matRowDef="let row; columns: displayedColumns;"
+                  class="data-row"
+                  [class.selected]="selectedReport?.id === row.id"
+                  (click)="selectReport(row)">
+              </tr>
+            </table>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Détail du rapport -->
+      <div class="report-detail" *ngIf="selectedReport">
+        <mat-card class="detail-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>description</mat-icon>
+              Rapport {{ selectedReport.id }}
+            </mat-card-title>
+            <mat-card-subtitle>
+              {{ selectedReport.testType }} - {{ selectedReport.sample }}
+            </mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <!-- Informations générales -->
+            <div class="report-info">
+              <div class="info-grid">
+                <div class="info-item">
+                  <strong>Client:</strong>
+                  <span>{{ selectedReport.client }}</span>
+                </div>
+                <div class="info-item">
+                  <strong>État:</strong>
+                  <mat-chip [color]="statusColors[selectedReport.status]" selected>
+                    {{ selectedReport.status }}
+                  </mat-chip>
+                </div>
+                <div class="info-item">
+                  <strong>Créé par:</strong>
+                  <span>{{ selectedReport.createdBy }}</span>
+                </div>
+                <div class="info-item">
+                  <strong>Date:</strong>
+                  <span>{{ selectedReport.createdDate | date:'fullDate' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Résultats -->
+            <div class="results-section">
+              <h3>Résultats</h3>
+              <div class="results-table">
+                <table class="results-table-inner">
+                  <thead>
+                    <tr>
+                      <th>Paramètre</th>
+                      <th>Valeur</th>
+                      <th>Unité</th>
+                      <th>Conformité</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let result of selectedReport.results">
+                      <td>{{ result.parameter }}</td>
+                      <td>{{ result.value }}</td>
+                      <td>{{ result.unit }}</td>
+                      <td>
+                        <mat-chip [color]="result.conformity === 'conform' ? 'success' : 'warn'" selected>
+                          {{ result.conformity }}
+                        </mat-chip>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Conclusion -->
+            <div class="conclusion-section">
+              <h3>Conclusion</h3>
+              <p>{{ selectedReport.conclusion }}</p>
+            </div>
+
+            <!-- QR Code -->
+            <div class="qr-section" *ngIf="showQRCode && selectedReport.qrCode">
+              <h3>Code QR de validation</h3>
+              <div class="qr-code">
+                <qrcode 
+                  [value]="selectedReport.qrCode" 
+                  [size]="200"
+                  [level]="'M'">
+                </qrcode>
+                <p class="qr-text">{{ selectedReport.qrCode }}</p>
+              </div>
+            </div>
+
+            <!-- Signature -->
+            <div class="signatures-section" *ngIf="selectedReport.reviewedBy || selectedReport.approvedBy">
+              <h3>Signatures</h3>
+              <div class="signatures">
+                <div class="signature" *ngIf="selectedReport.reviewedBy">
+                  <strong>Révisé par:</strong>
+                  <span>{{ selectedReport.reviewedBy }}</span>
+                </div>
+                <div class="signature" *ngIf="selectedReport.approvedBy">
+                  <strong>Approuvé par:</strong>
+                  <span>{{ selectedReport.approvedBy }}</span>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+          
+          <mat-card-actions align="end">
+            <button mat-button (click)="selectedReport = null">
+             
+              Fermer
+            </button>
+            <button mat-raised-button color="primary" (click)="downloadReport(selectedReport)">
+              
+              Télécharger
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</ion-content>

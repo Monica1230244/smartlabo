@@ -1,0 +1,80 @@
+version: "3.9"
+services:
+
+  # 1️⃣ MySQL 8 (ou MariaDB si tu préfères)
+  db:
+    image: mysql:8.0
+    container_name: smartlab-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: smartlab_db
+      MYSQL_USER: smartlab_user
+      MYSQL_PASSWORD: SmartLab2024!
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d   # schéma injecté au 1er démarrage
+    networks:
+      - smartlab-net
+
+  # 2️⃣ API Node / Express (build automatique)
+  api:
+    build:
+      context: ./api          # dossier qui contient server.js + package.json
+      dockerfile: Dockerfile  # voir plus bas
+    container_name: smartlab-api
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: smartlab_user
+      DB_PASS: SmartLab2024!
+      DB_NAME: smartlab_db
+      NODE_ENV: production
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    networks:
+      - smartlab-net
+
+  # 3️⃣ phpMyAdmin (facultatif mais pratique)
+  pma:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: smartlab-pma
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: rootpass
+      UPLOAD_LIMIT: 100M
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    networks:
+      - smartlab-net
+
+  # 4️⃣ Redis (cache & file d’attente – prêt pour l’avenir)
+  redis:
+    image: redis:7-alpine
+    container_name: smartlab-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - smartlab-net
+
+networks:
+  smartlab-net:
+    driver: bridge
+
+volumes:
+  db_data:        # persistance MySQL
+  redis_data:     # persistance Redis

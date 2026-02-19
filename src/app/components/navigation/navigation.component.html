@@ -1,0 +1,79 @@
+<!-- Navigation Header -->
+<mat-toolbar class="main-toolbar" color="primary">
+  <!-- Menu hamburger mobile -->
+  <button mat-icon-button 
+          *ngIf="isMobile" 
+          (click)="isMenuOpen = !isMenuOpen"
+          class="menu-button">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <!-- Logo -->
+  <div class="logo-section" (click)="navigateTo('/dashboard')">
+    
+    <span class="logo-text">SMARTLAB</span>
+  </div>
+
+  <span class="toolbar-spacer"></span>
+
+  <!-- Navigation desktop -->
+  <nav class="desktop-nav" *ngIf="!isMobile">
+    <button mat-button 
+            *ngFor="let item of navItems" 
+            [routerLink]="item.route"
+            routerLinkActive="active-link"
+            [color]="item.color">
+      
+      {{ item.title }}
+      <span class="badge" *ngIf="item.badge">{{ item.badge }}</span>
+    </button>
+  </nav>
+
+  <!-- Menu utilisateur -->
+  <button mat-icon-button [matMenuTriggerFor]="userMenu" class="user-button">
+    
+  </button>
+
+  <mat-menu #userMenu="matMenu">
+    <button mat-menu-item *ngFor="let item of userMenuItems" (click)="onUserMenuAction(item.action)">
+     
+      {{ item.title }}
+    </button>
+  </mat-menu>
+</mat-toolbar>
+
+<!-- Bottom Navigation Mobile -->
+<mat-bottom-sheet class="mobile-bottom-nav" *ngIf="isMobile">
+  <div class="bottom-nav-content">
+    <button mat-button 
+            *ngFor="let item of navItems" 
+            [routerLink]="item.route"
+            routerLinkActive="active-bottom-link"
+            class="bottom-nav-item">
+      
+      <span>{{ item.title }}</span>
+      <span class="bottom-badge" *ngIf="item.badge">{{ item.badge }}</span>
+    </button>
+  </div>
+</mat-bottom-sheet>
+
+<!-- Side Navigation (Mobile) -->
+<mat-sidenav-container class="sidenav-container" *ngIf="isMobile && isMenuOpen">
+  <mat-sidenav #sidenav mode="over" position="start" [(opened)]="isMenuOpen">
+    <mat-nav-list>
+      <div class="sidenav-header">
+      
+        <h3>SMARTLAB</h3>
+      </div>
+      
+      <a mat-list-item 
+         *ngFor="let item of navItems" 
+         [routerLink]="item.route"
+         routerLinkActive="sidenav-active">
+       
+        <span matLine>{{ item.title }}</span>
+        <span class="sidenav-badge" *ngIf="item.badge">{{ item.badge }}</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+</mat-sidenav-container>

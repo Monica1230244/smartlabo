@@ -1,0 +1,37 @@
+<mat-card class="stats-card" [class.animated]="animated" [class.loading]="loading">
+  <div class="stats-content">
+    <div class="stats-icon" [class]="getColorClass(stat.color)">
+      <mat-icon>{{ stat.icon }}</mat-icon>
+    </div>
+    
+    <div class="stats-info">
+      <h3 class="stats-title">{{ stat.title }}</h3>
+      
+      <div class="stats-value-container">
+        <span class="stats-value">{{ stat.value }}</span>
+        
+        <div class="stats-trend" *ngIf="stat.trend">
+          <span class="trend-indicator" [class]="getTrendColor(stat.trend.value)">
+            <mat-icon class="trend-icon">{{ getTrendIcon(stat.trend.value) }}</mat-icon>
+            {{ Math.abs(stat.trend.value) }}%
+          </span>
+        </div>
+      </div>
+      
+      <p class="stats-subtitle" *ngIf="stat.subtitle">{{ stat.subtitle }}</p>
+    </div>
+  </div>
+  
+  <div class="stats-footer" *ngIf="stat.action">
+    <button mat-button color="primary" [routerLink]="stat.action.link">
+      {{ stat.action.label }}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+  
+  <div class="skeleton-loader" *ngIf="loading">
+    <div class="skeleton-icon"></div>
+    <div class="skeleton-text"></div>
+    <div class="skeleton-value"></div>
+  </div>
+</mat-card>

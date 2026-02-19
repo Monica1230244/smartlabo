@@ -1,0 +1,282 @@
+<!-- src/app/sample-management/sample-management.page.html -->
+
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gestion des Échantillons</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleEdit()" *ngIf="!isEditing">
+        <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<div class="sample-management-container">
+  
+  <!-- Header Moderne -->
+  <header class="page-header">
+    <div class="header-content">
+      <div class="header-title">
+        <div class="title-icon">
+          <mat-icon>biotech</mat-icon>
+        </div>
+        <div class="title-text">
+          <h1>Gestion des Échantillons</h1>
+          <p class="subtitle">{{ filteredSamples.length }} échantillons enregistrés</p>
+        </div>
+      </div>
+      <button 
+        mat-raised-button 
+        class="btn-primary"
+        (click)="isFormExpanded = !isFormExpanded">
+        <mat-icon>{{ isFormExpanded ? 'expand_less' : 'add' }}</mat-icon>
+        {{ isFormExpanded ? 'Fermer' : 'Nouvel Échantillon' }}
+      </button>
+    </div>
+  </header>
+
+  <!-- Formulaire d'ajout (Expandable) -->
+  <div class="form-section" [class.expanded]="isFormExpanded">
+    <mat-card class="form-card">
+      <div class="form-header">
+        <h2>Nouvel Échantillon</h2>
+        <button mat-icon-button (click)="isFormExpanded = false">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      
+      <form [formGroup]="sampleForm" (ngSubmit)="onSubmit()">
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Nom de l'échantillon</mat-label>
+            <input matInput formControlName="name" placeholder="Ex: Échantillon A123">
+            <mat-icon matPrefix>label</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Type</mat-label>
+            <mat-select formControlName="type">
+              <mat-option *ngFor="let type of sampleTypes" [value]="type.value">
+                {{ type.label }}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>category</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Priorité</mat-label>
+            <mat-select formControlName="priority">
+              <mat-option *ngFor="let priority of priorities" [value]="priority.value">
+                {{ priority.label }}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>flag</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Date de réception</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="receptionDate">
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-icon matPrefix>event</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Client</mat-label>
+            <input matInput formControlName="client" placeholder="Nom du client">
+            <mat-icon matPrefix>business</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field full-width">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" rows="2" placeholder="Description détaillée..."></textarea>
+            <mat-icon matPrefix>description</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="tests-section">
+          <h3>Tests à effectuer <span class="required">*</span></h3>
+          <div class="tests-chips">
+            <div 
+              *ngFor="let test of availableTests"
+              class="test-chip"
+              [class.selected]="isTestSelected(test)"
+              (click)="toggleTest(test)">
+              <mat-icon>{{ isTestSelected(test) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              <span>{{ test }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="resetForm()">Annuler</button>
+          <button 
+            mat-raised-button 
+            color="primary" 
+            type="submit"
+            [disabled]="!sampleForm.valid || selectedTests.length === 0">
+            <mat-icon>save</mat-icon>
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </mat-card>
+  </div>
+
+  <!-- Filtres et recherche - SANS formGroup -->
+  <div class="filters-section">
+    <mat-card class="filters-card">
+      <div class="filters-grid">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher...</mat-label>
+          <input matInput [ngModel]="searchTermValue" (ngModelChange)="onSearchTermChange($event)" placeholder="ID, nom...">
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Statut</mat-label>
+          <mat-select [ngModel]="statusFilterValue" (ngModelChange)="onStatusFilterChange($event)">
+            <mat-option value="all">Tous</mat-option>
+            <mat-option value="received">Reçu</mat-option>
+            <mat-option value="in-progress">En cours</mat-option>
+            <mat-option value="completed">Terminé</mat-option>
+            <mat-option value="rejected">Rejeté</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Type</mat-label>
+          <mat-select [ngModel]="typeFilterValue" (ngModelChange)="onTypeFilterChange($event)">
+            <mat-option value="all">Tous</mat-option>
+            <mat-option *ngFor="let type of sampleTypes" [value]="type.value">{{ type.label }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Tableau des échantillons -->
+  <div class="table-section">
+    <mat-card class="table-card">
+      <table mat-table [dataSource]="filteredSamples" class="modern-table">
+        
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let sample">
+            <span class="sample-id">{{ sample.id }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Nom</th>
+          <td mat-cell *matCellDef="let sample">
+            <div class="sample-name">
+              <strong>{{ sample.name }}</strong>
+              <small *ngIf="sample.client">{{ sample.client }}</small>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let sample">
+            <div class="type-badge" [attr.data-type]="sample.type">
+              {{ getTypeLabel(sample.type) }}
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let sample">
+            <div class="status-badge" [style.background-color]="getStatusColor(sample.status) + '20'" [style.color]="getStatusColor(sample.status)">
+              <span class="status-dot" [style.background-color]="getStatusColor(sample.status)"></span>
+              {{ getStatusLabel(sample.status) }}
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="priority">
+          <th mat-header-cell *matHeaderCellDef>Priorité</th>
+          <td mat-cell *matCellDef="let sample">
+            <div class="priority-badge" [style.background-color]="getPriorityColor(sample.priority)">
+              {{ sample.priority | uppercase }}
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="tests">
+          <th mat-header-cell *matHeaderCellDef>Tests</th>
+          <td mat-cell *matCellDef="let sample">
+            <div class="tests-list">
+              <span *ngFor="let test of sample.tests.slice(0, 2)" class="test-tag">{{ test }}</span>
+              <span *ngIf="sample.tests.length > 2" class="test-more">+{{ sample.tests.length - 2 }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="receptionDate">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let sample">
+            <div class="date-cell">
+              <mat-icon>event</mat-icon>
+              <span>{{ sample.receptionDate | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let sample">
+            <div class="actions-cell">
+              <button mat-icon-button [matMenuTriggerFor]="statusMenu">
+                <mat-icon>sync_alt</mat-icon>
+              </button>
+              <mat-menu #statusMenu="matMenu">
+                <button mat-menu-item (click)="updateStatus(sample, 'received')">
+                  <span>Reçu</span>
+                </button>
+                <button mat-menu-item (click)="updateStatus(sample, 'in-progress')">
+                  <span>En cours</span>
+                </button>
+                <button mat-menu-item (click)="updateStatus(sample, 'completed')">
+                  <span>Terminé</span>
+                </button>
+                <button mat-menu-item (click)="updateStatus(sample, 'rejected')">
+                  <span>Rejeté</span>
+                </button>
+              </mat-menu>
+
+              <button mat-icon-button [matMenuTriggerFor]="actionMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #actionMenu="matMenu">
+                <button mat-menu-item (click)="duplicateSample(sample)">
+                  <mat-icon>content_copy</mat-icon>
+                  <span>Dupliquer</span>
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="deleteSample(sample)">
+                  <mat-icon>delete</mat-icon>
+                  <span>Supprimer</span>
+                </button>
+              </mat-menu>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+      <div class="empty-state" *ngIf="filteredSamples.length === 0">
+        <mat-icon>inbox</mat-icon>
+        <p>Aucun échantillon trouvé</p>
+      </div>
+    </mat-card>
+  </div>
+</div>

@@ -1,0 +1,167 @@
+<ion-content class="results-content">
+  
+  <div class="results-container">
+    <h1>Résultats d'Essais</h1>
+    
+    <!-- Filtres -->
+    <mat-card class="filter-card">
+      <mat-card-header>
+        <mat-card-title>
+          Filtres de recherche
+        </mat-card-title>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <form [formGroup]="searchForm">
+          <div class="filter-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Recherche</mat-label>
+              <input matInput formControlName="searchTerm" placeholder="ID, échantillon, test...">
+              
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline">
+              <mat-label>Statut</mat-label>
+              <mat-select formControlName="status">
+                <mat-option value="">Tous</mat-option>
+                <mat-option value="pending">En attente</mat-option>
+                <mat-option value="approved">Approuvé</mat-option>
+                <mat-option value="rejected">Rejeté</mat-option>
+                <mat-option value="validated">Validé</mat-option>
+              </mat-select>
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline">
+              <mat-label>Conformité</mat-label>
+              <mat-select formControlName="conformity">
+                <mat-option value="">Tous</mat-option>
+                <mat-option value="conform">Conforme</mat-option>
+                <mat-option value="non-conform">Non conforme</mat-option>
+                <mat-option value="pending">En attente</mat-option>
+              </mat-select>
+            </mat-form-field>
+            
+            <div class="date-range">
+              <mat-form-field appearance="outline">
+                <mat-label>Date du</mat-label>
+                <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom">
+                <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+                <mat-datepicker #fromPicker></mat-datepicker>
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>Au</mat-label>
+                <input matInput [matDatepicker]="toPicker" formControlName="dateTo">
+                <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+                <mat-datepicker #toPicker></mat-datepicker>
+              </mat-form-field>
+            </div>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Actions -->
+    <div class="actions-header">
+      <span class="results-count">{{ filteredResults.length }} résultat(s)</span>
+      <div class="action-buttons">
+        <button mat-raised-button color="primary" (click)="exportResults()">
+          
+          Exporter
+        </button>
+        <button mat-raised-button color="accent" (click)="generateReport()">
+         
+          Générer rapport
+        </button>
+      </div>
+    </div>
+
+    <!-- Table des résultats -->
+    <mat-card class="table-card">
+      <mat-card-content>
+        <table mat-table [dataSource]="filteredResults" class="modern-table">
+          
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef> ID </th>
+            <td mat-cell *matCellDef="let result"> {{ result.id }} </td>
+          </ng-container>
+          
+          <ng-container matColumnDef="sampleId">
+            <th mat-header-cell *matHeaderCellDef> Échantillon </th>
+            <td mat-cell *matCellDef="let result"> {{ result.sampleId }} </td>
+          </ng-container>
+          
+          <ng-container matColumnDef="testType">
+            <th mat-header-cell *matHeaderCellDef> Type de test </th>
+            <td mat-cell *matCellDef="let result"> {{ result.testType }} </td>
+          </ng-container>
+          
+          <ng-container matColumnDef="result">
+            <th mat-header-cell *matHeaderCellDef> Résultat </th>
+            <td mat-cell *matCellDef="let result">
+              <div class="result-cell">
+                <span class="result-value">{{ result.result }}</span>
+                <span class="result-unit">{{ result.unit }}</span>
+                <span class="uncertainty" *ngIf="result.uncertainty">±{{ result.uncertainty }}</span>
+              </div>
+            </td>
+          </ng-container>
+          
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef> Statut </th>
+            <td mat-cell *matCellDef="let result">
+              <mat-chip [color]="statusColors[result.status]" selected>
+                {{ result.status }}
+              </mat-chip>
+            </td>
+          </ng-container>
+          
+          <ng-container matColumnDef="conformity">
+            <th mat-header-cell *matHeaderCellDef> Conformité </th>
+            <td mat-cell *matCellDef="let result">
+              <mat-chip [color]="conformityColors[result.conformity]" selected>
+                {{ result.conformity }}
+              </mat-chip>
+            </td>
+          </ng-container>
+          
+          <ng-container matColumnDef="technician">
+            <th mat-header-cell *matHeaderCellDef> Technicien </th>
+            <td mat-cell *matCellDef="let result"> {{ result.technician }} </td>
+          </ng-container>
+          
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef> Date </th>
+            <td mat-cell *matCellDef="let result"> {{ result.date | date:'short' }} </td>
+          </ng-container>
+          
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef> Actions </th>
+            <td mat-cell *matCellDef="let result">
+              <button mat-icon-button [matMenuTriggerFor]="menu">
+                
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item>
+                 
+                  <span>Voir détails</span>
+                </button>
+                <button mat-menu-item>
+                  
+                  <span>Modifier</span>
+                </button>
+                <button mat-menu-item>
+                  
+                  <span>Imprimer certificat</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+          
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</ion-content>

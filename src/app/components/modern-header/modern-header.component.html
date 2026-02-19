@@ -1,0 +1,128 @@
+<mat-toolbar class="modern-header">
+  <div class="header-content">
+    <!-- Logo et Titre -->
+    <div class="header-brand">
+      <button mat-icon-button (click)="onMenuToggle()" class="menu-toggle">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <div class="brand-logo" (click)="navigateTo('/home')">
+        <mat-icon class="logo-icon">science</mat-icon>
+        <span class="brand-text">{{ title }}</span>
+      </div>
+    </div>
+
+    <!-- Navigation Desktop -->
+    <nav class="desktop-nav">
+      <div class="nav-items">
+        <a *ngFor="let item of navItems" 
+           [routerLink]="item.route" 
+           routerLinkActive="active"
+           class="nav-item">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+          <span class="nav-badge" *ngIf="item.badge">{{ item.badge }}</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Actions -->
+    <div class="header-actions">
+      <!-- Recherche -->
+      <div class="search-container" *ngIf="showSearch">
+        <div class="search-box">
+          <mat-icon class="search-icon">search</mat-icon>
+          <input 
+            type="text" 
+            [(ngModel)]="searchQuery"
+            (keyup.enter)="onSearch()"
+            placeholder="Rechercher..."
+            class="search-input">
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <button mat-icon-button 
+              class="notification-btn"
+              (click)="onNotificationClick()"
+              *ngIf="showNotifications">
+        <mat-icon [matBadge]="notifications" 
+                  matBadgeColor="warn"
+                  [matBadgeHidden]="notifications === 0">
+          notifications
+        </mat-icon>
+      </button>
+
+      <!-- Menu Utilisateur -->
+      <div class="user-menu" *ngIf="showUserMenu">
+        <button mat-button [matMenuTriggerFor]="userMenu" class="user-trigger">
+          <div class="user-info">
+            <div class="user-details">
+              <span class="user-name">{{ userProfile.name }}</span>
+              <span class="user-role">{{ userProfile.role }}</span>
+            </div>
+            <div class="user-avatar">
+              <img *ngIf="userProfile.avatar" [src]="userProfile.avatar" [alt]="userProfile.name">
+              <mat-icon *ngIf="!userProfile.avatar">person</mat-icon>
+            </div>
+          </div>
+          <mat-icon class="dropdown-icon">keyboard_arrow_down</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu" class="user-dropdown">
+          <div class="user-header">
+            <div class="user-avatar large">
+              <img *ngIf="userProfile.avatar" [src]="userProfile.avatar" [alt]="userProfile.name">
+              <mat-icon *ngIf="!userProfile.avatar">person</mat-icon>
+            </div>
+            <div class="user-meta">
+              <h4>{{ userProfile.name }}</h4>
+              <p>{{ userProfile.email }}</p>
+              <small>{{ userProfile.role }}</small>
+            </div>
+          </div>
+          
+          <mat-divider></mat-divider>
+          
+          <button mat-menu-item (click)="onProfileClick()">
+            <mat-icon>person_outline</mat-icon>
+            <span>Mon Profil</span>
+          </button>
+          
+          <button mat-menu-item (click)="navigateTo('/settings')">
+            <mat-icon>settings</mat-icon>
+            <span>Paramètres</span>
+          </button>
+          
+          <mat-divider></mat-divider>
+          
+          <button mat-menu-item class="logout-item" (click)="logout()">
+            <mat-icon>exit_to_app</mat-icon>
+            <span>Déconnexion</span>
+          </button>
+        </mat-menu>
+      </div>
+
+      <!-- Menu Mobile Toggle -->
+      <button mat-icon-button 
+              class="mobile-menu-toggle"
+              (click)="toggleMobileMenu()">
+        <mat-icon>{{ isMobileMenuOpen ? 'close' : 'menu' }}</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Navigation Mobile -->
+  <div class="mobile-nav" [class.open]="isMobileMenuOpen">
+    <div class="mobile-nav-items">
+      <a *ngFor="let item of navItems" 
+         [routerLink]="item.route" 
+         routerLinkActive="active"
+         class="mobile-nav-item"
+         (click)="isMobileMenuOpen = false">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+        <span class="mobile-nav-badge" *ngIf="item.badge">{{ item.badge }}</span>
+      </a>
+    </div>
+  </div>
+</mat-toolbar>
